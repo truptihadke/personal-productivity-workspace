@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Productivity Workspace</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --surface-bg: rgba(17, 24, 39, 0.7);
+            --border-glow: rgba(99, 102, 241, 0.15);
+            --surface-border: rgba(255, 255, 255, 0.05);
+            --grid-line: rgba(255, 255, 255, 0.025);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.3);
+            --accent-success: #10b981;
+            --accent-danger: #ef4444;
+            --accent-warning: #f59e0b;
+            --border-radius-lg: 12px;
+            --border-radius-md: 8px;
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            /* Matrix Gridlines Background */
+            background-image: 
+                linear-gradient(var(--grid-line) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+                radial-gradient(circle at 50% -20%, rgba(99, 102, 241, 0.18), transparent 70%);
+            background-size: 32px 32px, 32px 32px, 100% 100%;
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .workspace-container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        /* Compact Structural Header */
+        .assignment-header {
+            background: var(--surface-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--surface-border);
+            padding: 24px 32px;
+            border-radius: var(--border-radius-lg);
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 40px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .header-main h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+            background: linear-gradient(135deg, #fff, #9ca3af);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .header-main p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            line-height: 1.5;
+        }
+
+        .student-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 220px;
+            padding-left: 24px;
+            border-left: 2px solid var(--border-glow);
+        }
+
+        .meta-item {
+            font-size: 0.85rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .meta-item .label { color: var(--text-muted); }
+        .meta-item .value { 
+            font-family: 'JetBrains Mono', monospace; 
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        /* Dashboard Architectural Grid Layout */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 20px;
+        }
+
+        /* Technical Grid Cards */
+        .card {
+            background: var(--surface-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--surface-border);
+            padding: 24px;
+            border-radius: var(--border-radius-lg);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: var(--transition);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .card:hover {
+            border-color: rgba(99, 102, 241, 0.3);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.1);
+        }
+
+        /* Responsive Grid Spans */
+        .col-8 { grid-column: span 8; }
+        .col-4 { grid-column: span 4; }
+        .col-12 { grid-column: span 12; }
+
+        @media (max-width: 1024px) {
+            .col-8, .col-4, .col-12 { grid-column: span 12; }
+            .assignment-header { flex-direction: column; align-items: flex-start; gap: 20px; }
+            .student-meta { border-left: none; border-top: 2px solid var(--border-glow); padding-left: 0; padding-top: 15px; width: 100%; }
+        }
+
+        .card h2 {
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Inputs & Buttons Custom Grid Form Elements */
+        .input-wrapper {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        input[type="text"], textarea {
+            width: 100%;
+            padding: 12px 14px;
+            background: rgba(10, 15, 26, 0.8);
+            border: 1px solid var(--surface-border);
+            border-radius: var(--border-radius-md);
+            color: var(--text-main);
+            outline: none;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        input[type="text"]:focus, textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 12px var(--primary-glow);
+        }
+
+        textarea {
+            resize: none;
+            line-height: 1.6;
+        }
+
+        button {
+            padding: 12px 18px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius-md);
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: var(--transition);
+        }
+
+        button:hover {
+            background-color: #4f46e5;
+            box-shadow: 0 0 12px var(--primary-glow);
+        }
+
+        /* Minimal Scannable Task Items */
+        .task-list {
+            list-style: none;
+            max-height: 230px;
+            overflow-y: auto;
+        }
+
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: rgba(10, 15, 26, 0.4);
+            margin-bottom: 8px;
+            border-radius: var(--border-radius-md);
+            border: 1px solid var(--surface-border);
+            transition: var(--transition);
+        }
+
+        .task-item:hover {
+            background: rgba(10, 15, 26, 0.7);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        .task-item span {
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            user-select: none;
+        }
+
+        .task-item.completed span {
+            text-decoration: line-through;
+            color: var(--text-muted);
+            opacity: 0.5;
+        }
+
+        .task-delete-btn {
+            background: transparent;
+            color: var(--text-muted);
+            border: none;
+            padding: 4px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .task-delete-btn:hover {
+            color: var(--accent-danger);
+            box-shadow: none;
+            background: transparent;
+        }
+
+        /* Digital Display Pomodoro Timer */
+        .timer-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            flex-grow: 1;
+        }
+
+        .timer-display {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 3.25rem;
+            font-weight: 500;
+            margin-bottom: 20px;
+            color: var(--text-main);
+            letter-spacing: -1px;
+        }
+
+        .timer-controls {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .timer-controls button { flex: 1; }
+
+        /* Rows Layout For Quick Live Contexts */
+        .info-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--surface-border);
+            font-size: 0.9rem;
+        }
+
+        .info-row:last-child { border-bottom: none; }
+        .info-label { color: var(--text-muted); }
+        .info-value { font-weight: 500; }
+
+        /* Metric Blocks Configuration Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            height: 100%;
+        }
+
+        .stat-box {
+            background: rgba(10, 15, 26, 0.4);
+            border: 1px solid var(--surface-border);
+            padding: 16px;
+            border-radius: var(--border-radius-md);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .stat-number {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Ecosystem App Shortcut Grid Layout */
+        .shortcut-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .shortcut-btn {
+            background: rgba(10, 15, 26, 0.4);
+            color: var(--text-main);
+            border: 1px solid var(--surface-border);
+            text-decoration: none;
+            padding: 14px;
+            border-radius: var(--border-radius-md);
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-align: center;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .shortcut-btn:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.05);
+            transform: translateY(-1px);
+        }
+
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.1); border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <div class="workspace-container">
+        <header class="assignment-header">
+            <div class="header-main">
+                <h1>Personal Productivity Workspace</h1>
+                <p>An optimized ecosystem engineered to manage workflows, timing intervals, and local session analytics.</p>
+            </div>
+            <div class="student-meta">
+                <div class="meta-item"><span class="label">Developer</span><span class="value">TRUPTI HADKE</span></div>
+                <div class="meta-item"><span class="label">USN</span><span class="value">CS25D025</span></div>
+            </div>
+        </header>
+
+        <main class="dashboard-grid">
+
+            <section class="card col-8">
+                <h2>📝 Task Pipeline</h2>
+                <div class="input-wrapper">
+                    <input type="text" id="task-input" placeholder="Enter a task metric to organize...">
+                    <button onclick="addTask()">Add Assignment</button>
+                </div>
+                <ul id="task-list" class="task-list"></ul>
+            </section>
+
+            <section class="card col-4">
+                <h2>⏱️ Focus Clock</h2>
+                <div class="timer-container">
+                    <div class="timer-display" id="timer-display">25:00</div>
+                    <div class="timer-controls">
+                        <button onclick="toggleTimer()" id="timer-start-btn" style="background-color: var(--accent-success);">Start</button>
+                        <button onclick="resetTimer()" style="background-color: transparent; border: 1px solid var(--surface-border); color: var(--text-main)">Reset</button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card col-4">
+                <h2>🧠 Persistent Core Notes</h2>
+                <textarea id="notes-input" style="flex-grow: 1; min-height: 120px;" placeholder="Write raw thought protocols here. Storage parameters persist local cache operations cleanly." oninput="saveNotes()"></textarea>
+            </section>
+
+            <section class="card col-4">
+                <h2>🌎 Live Environments</h2>
+                <div class="info-panel">
+                    <div class="info-row"><span class="info-label">System Date</span><span class="info-value" id="current-date">--/--/----</span></div>
+                    <div class="info-row"><span class="info-label">Weather Metrics</span><span class="info-value">24°C, Dynamic Clouds</span></div>
+                    <div class="info-row"><span class="info-label">Active Node</span><span class="info-value">Remote Network</span></div>
+                </div>
+            </section>
+
+            <section class="card col-4">
+                <h2>📊 Node Analytics</h2>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-number" id="stats-completed">0</div>
+                        <div class="stat-label">Tasks Done</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="stats-pomodoros">0</div>
+                        <div class="stat-label">Intervals Met</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card col-12">
+                <h2>🔗 System Navigation Integrations</h2>
+                <div class="shortcut-grid">
+                    <a href="https://google.com" target="_blank" class="shortcut-btn"><span>🌐</span> Google Search Engine</a>
+                    <a href="https://github.com" target="_blank" class="shortcut-btn"><span>💻</span> GitHub Repository</a>
+                    <a href="https://calendar.google.com" target="_blank" class="shortcut-btn"><span>📅</span> Google Calendar Schedules</a>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        // --- LOCAL STORAGE DATA PERSISTENCE ---
+        let tasks = JSON.parse(localStorage.getItem('tasks')) || [];
+        let stats = JSON.parse(localStorage.getItem('stats')) || { completed: 0, pomodoros: 0 };
+
+        // --- ON INITIAL LOAD ---
+        document.addEventListener('DOMContentLoaded', () => {
+            renderTasks();
+            updateStatsPage();
+            document.getElementById('notes-input').value = localStorage.getItem('notes') || '';
+            
+            // Set dynamic current date
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('current-date').innerText = new Date().toLocaleDateString(undefined, options);
+        });
+
+        // --- TASK MANAGEMENT LOGIC ---
+        function addTask() {
+            const taskInput = document.getElementById('task-input');
+            if (taskInput.value.trim() === '') return;
+
+            tasks.push({ text: taskInput.value, completed: false });
+            taskInput.value = '';
+            saveAndRenderTasks();
+        }
+
+        function toggleTask(index) {
+            tasks[index].completed = !tasks[index].completed;
+            if(tasks[index].completed) {
+                stats.completed++;
+            } else {
+                stats.completed = Math.max(0, stats.completed - 1);
+            }
+            saveAndRenderTasks();
+            updateStatsPage();
+        }
+
+        function deleteTask(index) {
+            if(tasks[index].completed) stats.completed = Math.max(0, stats.completed - 1);
+            tasks.splice(index, 1);
+            saveAndRenderTasks();
+            updateStatsPage();
+        }
+
+        function saveAndRenderTasks() {
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+            renderTasks();
+        }
+
+        function renderTasks() {
+            const list = document.getElementById('task-list');
+            list.innerHTML = '';
+            tasks.forEach((task, index) => {
+                const li = document.createElement('li');
+                li.className = `task-item ${task.completed ? 'completed' : ''}`;
+                li.innerHTML = `
+                    <span onclick="toggleTask(${index})">
+                        <input type="checkbox" ${task.completed ? 'checked' : ''} style="pointer-events: none; accent-color: var(--primary);">
+                        ${task.text}
+                    </span>
+                    <button class="task-delete-btn" onclick="deleteTask(${index})">✕</button>
+                `;
+                list.appendChild(li);
+            });
+        }
+
+        // --- NOTE TAKING LOGIC ---
+        function saveNotes() {
+            const text = document.getElementById('notes-input').value;
+            localStorage.setItem('notes', text);
+        }
+
+        // --- POMODORO TIMER LOGIC ---
+        let timerInterval;
+        let timeLeft = 25 * 60; // 25 Minutes
+        let isRunning = false;
+
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('timer-display').innerText = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function toggleTimer() {
+            const btn = document.getElementById('timer-start-btn');
+            if (isRunning) {
+                clearInterval(timerInterval);
+                btn.innerText = 'Start';
+                btn.style.backgroundColor = 'var(--accent-success)';
+            } else {
+                timerInterval = setInterval(() => {
+                    if (timeLeft > 0) {
+                        timeLeft--;
+                        updateTimerDisplay();
+                    } else {
+                        clearInterval(timerInterval);
+                        alert('Time is up! Take a break.');
+                        stats.pomodoros++;
+                        updateStatsPage();
+                        resetTimer();
+                    }
+                }, 1000);
+                btn.innerText = 'Pause';
+                btn.style.backgroundColor = 'var(--accent-warning)';
+            }
+            isRunning = !isRunning;
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timeLeft = 25 * 60;
+            isRunning = false;
+            updateTimerDisplay();
+            const btn = document.getElementById('timer-start-btn');
+            btn.innerText = 'Start';
+            btn.style.backgroundColor = 'var(--accent-success)';
+        }
+
+        // --- STATISTICS TRACKING ---
+        function updateStatsPage() {
+            localStorage.setItem('stats', JSON.stringify(stats));
+            document.getElementById('stats-completed').innerText = stats.completed;
+            document.getElementById('stats-pomodoros').innerText = stats.pomodoros;
+        }
+    </script>
+</body>
+</html>
